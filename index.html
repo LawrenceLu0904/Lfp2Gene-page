@@ -216,16 +216,19 @@
   <div class="container is-max-widescreen">
     <h2 class="title is-3 has-text-centered">Interactive explorer</h2>
     <p class="content is-medium has-text-centered">
-      Two views of the same model. <strong>Atlas view</strong> asks how well the
+      Three views of the same model. <strong>Atlas view</strong> asks how well the
       prediction reconstructs each region across the brain;
       <strong>along a single probe</strong> follows one Neuropixels insertion down
-      through the tissue and shows what it predicts, window by window.
+      through the tissue and shows what it predicts, window by window; and
+      <strong>shared modes</strong> shows what the LFP embedding and gene expression
+      have in common, painted back onto the brain.
     </p>
 
     <div class="tabs is-centered is-boxed explorer-tabs" id="explorer-tabs">
       <ul>
         <li class="is-active" data-tab="atlas"><a>Atlas view</a></li>
         <li data-tab="probe"><a>Along a single probe</a></li>
+        <li data-tab="cca"><a>Shared modes</a></li>
       </ul>
     </div>
 
@@ -291,6 +294,39 @@
         independently for each 3&nbsp;s window, so the per-window scatter is the honest
         spread of a single-window estimate. Genes are ranked by accuracy on the
         selected probe.
+      </p>
+    </div>
+
+    <!-- ---- pane: shared modes (CCA) ---- -->
+    <div class="explorer-pane is-hidden" data-tab="cca">
+      <p class="content is-medium has-text-centered">
+        The other two views ask how well the model predicts. This one asks what the LFP
+        embedding and gene expression actually <strong>share</strong>. Canonical
+        correlation finds the axes along which the two vary together, and each axis is
+        painted back onto the brain twice: once as the LFP scores it, once as the genes do.
+      </p>
+
+      <p class="has-text-centered mb-4">
+        <a class="button is-medium is-rounded" style="background:#882255;color:#fff"
+           href="assets/interactive/explorer_cca.html" target="_blank" rel="noopener">
+          <span class="icon"><i class="fas fa-up-right-from-square"></i></span>
+          <span>Open full-screen</span>
+        </a>
+      </p>
+
+      <!-- src is set on first reveal (see the tab script): the viewer carries its
+           data inline (~2.6 MB), so a hidden iframe would download it for nobody -->
+      <div class="explorer-embed">
+        <iframe id="cca-iframe" data-src="assets/interactive/explorer_cca.html"
+                title="Lfp2Gene shared-modes explorer" loading="lazy"></iframe>
+      </div>
+      <p class="caption">
+        <i class="fas fa-circle-info"></i>
+        Fit on training subjects, scored on the <strong>held-out test split</strong>. The
+        left brain can only be as dense as the recordings; the right brain is an atlas, so
+        in <strong>Flat maps</strong> it fills the whole brain. Gene targets are looked up
+        from an anatomical coordinate, so agreement between whole regions is partly
+        anatomy. The viewer reports what survives once region and position are removed.
       </p>
     </div>
   </div>
@@ -382,6 +418,7 @@
     }
     // deep link: #explorer-probe opens the probe pane directly
     if(location.hash === '#explorer-probe'){ show('probe'); }
+    else if(location.hash === '#explorer-cca'){ show('cca'); }
   })();
 
   // scroll-spy: highlight the TOC link for whichever section is in view
