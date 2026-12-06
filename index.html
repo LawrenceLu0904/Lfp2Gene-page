@@ -485,18 +485,15 @@
       <span class="eyebrow">Interactive</span>
       <h2 class="sec-title">Explorer</h2>
       <p class="sec-lead">
-        Three views of the same model. <strong>Atlas view</strong> asks how well the prediction
+        Two views of the same model. <strong>Atlas view</strong> asks how well the prediction
         reconstructs each region across the brain. <strong>Along a single probe</strong> follows one
         Neuropixels insertion down through the tissue and shows what it predicts, window by window.
-        <strong>Shared modes</strong> shows what the LFP embedding and gene expression have in common,
-        painted back onto the brain.
       </p>
     </div>
 
     <div class="seg" id="explorer-tabs" role="tablist" aria-label="Explorer views">
       <button type="button" role="tab" class="is-active" data-tab="atlas" aria-selected="true">Atlas view</button>
       <button type="button" role="tab" data-tab="probe" aria-selected="false">Along a single probe</button>
-      <button type="button" role="tab" data-tab="cca" aria-selected="false">Shared modes</button>
     </div>
 
     <!-- ---- pane: atlas ---- -->
@@ -548,34 +545,6 @@
         which is static; the prediction is recomputed independently for each 3&nbsp;s window, so the
         per-window scatter is the honest spread of a single-window estimate. Genes are ranked by
         accuracy on the selected probe.</span>
-      </p>
-    </div>
-
-    <!-- ---- pane: shared modes (CCA) ---- -->
-    <div class="explorer-pane is-hidden" data-tab="cca">
-      <p class="pane-intro">
-        The other two views measure how well the model predicts. This one shows what the LFP embedding
-        and gene expression <strong>share</strong>. Canonical correlation finds the axes along which the
-        two vary together, and each axis is painted back onto the brain twice: once as the LFP scores
-        it, once as the genes do.
-      </p>
-      <div class="pane-open">
-        <a class="btn primary" href="assets/interactive/explorer_cca.html" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Open full-screen</a>
-      </div>
-      <!-- src is set on first reveal (see the tab script): the viewer carries its
-           data inline (~2.6 MB), so a hidden iframe would download it for nobody -->
-      <div class="explorer-embed">
-        <iframe id="cca-iframe" data-src="assets/interactive/explorer_cca.html"
-                title="LFP2Gene shared-modes explorer" loading="lazy"></iframe>
-      </div>
-      <p class="pane-note">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>
-        <span>Fit on training subjects, scored on the <strong>held-out test split</strong>. The left
-        brain can only be as dense as the recordings; the right brain is an atlas, so in
-        <strong>Flat maps</strong> it fills the whole brain. Gene targets are looked up from an
-        anatomical coordinate, so agreement between whole regions is partly anatomy. The viewer reports
-        what survives once region and position are removed.</span>
       </p>
     </div>
   </div>
@@ -659,7 +628,7 @@
   })();
 
   // resize an explorer iframe to its content height so it never scrolls internally.
-  // Resolve WHICH iframe sent the message: there are three explorers.
+  // Resolve WHICH iframe sent the message: there are two explorers.
   window.addEventListener('message', function(e){
     var d = e.data;
     if(!(d && d.type === 'explorerHeight' && d.height)){ return; }
@@ -672,7 +641,7 @@
     }
   });
 
-  // explorer tabs: one section, three panes
+  // explorer tabs: one section, two panes
   (function(){
     var tabs = document.getElementById('explorer-tabs');
     if(!tabs){ return; }
@@ -698,9 +667,8 @@
     for(var k = 0; k < items.length; k++){
       items[k].addEventListener('click', function(){ show(this.dataset.tab); });
     }
-    // deep links: #explorer-probe and #explorer-cca open those panes directly
+    // deep link: #explorer-probe opens that pane directly
     if(location.hash === '#explorer-probe'){ show('probe'); }
-    else if(location.hash === '#explorer-cca'){ show('cca'); }
   })();
 
   // copy the BibTeX entry
