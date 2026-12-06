@@ -181,7 +181,7 @@
   </div>
 </section>
 
-<!-- ============================ METHOD (data, bridge, model) ============================ -->
+<!-- ============================ METHOD (flow: overview, a, b, c) ============================ -->
 <section class="band tint" id="method">
   <div class="wrap">
     <div class="sec-head">
@@ -195,26 +195,82 @@
       </p>
     </div>
 
-    <div class="stack-lg">
-      <!-- data & the CCF bridge -->
-      <div class="anchor" id="data">
-        <h3 class="sub-title center">Data and the CCF bridge</h3>
-        <p class="prose" style="text-align:center">
-          The LFP and the molecular measurements come from different animals. Both are registered to
-          <strong>CCFv3</strong>, so for each electrode we average every MERFISH cell within a
-          <strong>400&nbsp;µm sphere</strong> of its CCF location. The target therefore describes the
-          typical tissue at that coordinate, not the recorded mouse.
-        </p>
-        <div class="grid-data" style="margin-top:1.4rem">
+    <div class="flow" id="flow">
+      <div class="flow-steps" role="tablist" aria-label="Method steps">
+        <button type="button" role="tab" class="flow-step is-active" id="flow-tab-0" aria-controls="flow-panel-0" aria-selected="true" data-step="0">
+          <span class="flow-thumb"><img src="assets/figures/flow_overview_thumb.jpg" width="480" height="219" alt=""></span>
+          <span class="flow-step-k">Overview</span><span class="flow-step-t">The whole pipeline</span>
+        </button>
+        <button type="button" role="tab" class="flow-step" id="flow-tab-1" aria-controls="flow-panel-1" aria-selected="false" tabindex="-1" data-step="1">
+          <span class="flow-thumb"><img src="assets/figures/flow_a_bridge_thumb.jpg" width="116" height="300" alt=""></span>
+          <span class="flow-step-k">Step a</span><span class="flow-step-t">CCF bridge</span>
+        </button>
+        <button type="button" role="tab" class="flow-step" id="flow-tab-2" aria-controls="flow-panel-2" aria-selected="false" tabindex="-1" data-step="2">
+          <span class="flow-thumb"><img src="assets/figures/flow_b_lfpformer_thumb.jpg" width="480" height="129" alt=""></span>
+          <span class="flow-step-k">Step b</span><span class="flow-step-t">LFPformer encoder</span>
+        </button>
+        <button type="button" role="tab" class="flow-step" id="flow-tab-3" aria-controls="flow-panel-3" aria-selected="false" tabindex="-1" data-step="3">
+          <span class="flow-thumb"><img src="assets/figures/flow_c_decoder_thumb.jpg" width="480" height="134" alt=""></span>
+          <span class="flow-step-k">Step c</span><span class="flow-step-t">MLP decoder</span>
+        </button>
+      </div>
+
+      <!-- overview -->
+      <div class="flow-panel panel" id="flow-panel-0" role="tabpanel" aria-labelledby="flow-tab-0">
+        <a class="flow-fig plate" href="assets/figures/architecture.png" target="_blank" rel="noopener">
+          <img src="assets/figures/architecture.png" width="2400" height="1093" alt="LFP2Gene in three panels: (a) IBL channels and MERFISH cells meet in the Allen CCF; (b) the LFPformer encoder turns 3-s LFP chunks into embeddings; (c) an MLP decoder maps each embedding to 1,122 genes">
+        </a>
+        <div class="flow-body">
           <div>
-            <div class="plate">
-              <img src="assets/figures/sphere_on_atlas.png" width="1640" height="2340" alt="400 µm aggregation sphere on Allen atlas slices" loading="lazy">
-            </div>
-            <p class="figcap" style="text-align:center">400&nbsp;µm aggregation sphere on Allen atlas slices.</p>
+            <span class="flow-kicker">Overview</span>
+            <h3 class="flow-title">LFP in, local gene expression out</h3>
+            <p>
+              Each IBL Neuropixels channel is paired with the atlas cells around its CCF coordinate (a).
+              The channel's LFP passes through the frozen LFPformer encoder (b), and a small MLP decoder,
+              the only part trained on gene expression, maps the embedding to 1,122 genes (c).
+            </p>
           </div>
-          <div class="panel">
+          <ul class="flow-facts">
+            <li><b>Inputs</b> LFP only; the decoder never sees coordinates or region labels</li>
+            <li><b>Target</b> mean expression of 1,122 genes within 400&nbsp;µm of the channel</li>
+            <li><b>Test</b> 33,633 channels in 276 regions from 34 held-out mice</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- (a) CCF bridge, with the data sources -->
+      <div class="flow-panel panel is-hidden" id="flow-panel-1" role="tabpanel" aria-labelledby="flow-tab-1">
+        <div class="flow-split">
+          <div class="flow-figs">
+            <figure>
+              <a class="plate" href="assets/figures/flow_a_bridge.png" target="_blank" rel="noopener">
+                <img src="assets/figures/flow_a_bridge.png" width="830" height="2140" alt="IBL Neuropixels channels and MERFISH cells in the shared Allen CCFv3 coordinate frame" loading="lazy">
+              </a>
+              <figcaption>Channels and cells in CCFv3</figcaption>
+            </figure>
+            <figure>
+              <a class="plate" href="assets/figures/sphere_on_atlas.png" target="_blank" rel="noopener">
+                <img src="assets/figures/sphere_on_atlas.png" width="1640" height="2340" alt="400 µm aggregation sphere on Allen atlas slices" loading="lazy">
+              </a>
+              <figcaption>400&nbsp;µm sphere on Allen atlas slices</figcaption>
+            </figure>
+          </div>
+          <div class="flow-text">
+            <span class="flow-kicker">Step a &middot; Anatomical alignment</span>
+            <h3 class="flow-title">A shared coordinate links two kinds of data</h3>
+            <p>
+              The LFP and the molecular measurements come from different animals. Both are registered to
+              <strong>CCFv3</strong>, so for each channel we average the log-normalised expression of every
+              MERFISH cell from the four Zhuang-ABCA brains within a <strong>400&nbsp;µm sphere</strong> of
+              its coordinate. The target therefore describes the typical tissue at that coordinate, not the
+              recorded mouse.
+            </p>
+            <p>
+              400&nbsp;µm is the main radius because the target becomes unreliable at smaller radii: the
+              split-half reliability of local r is 0.12, 0.49 and 0.78 at 100, 200 and 400&nbsp;µm.
+            </p>
             <div class="table-scroll">
-              <table class="tbl">
+              <table class="tbl compact">
                 <thead><tr><th>Source</th><th>What</th><th>Scale</th></tr></thead>
                 <tbody>
                   <tr><td><strong>IBL Brain Wide Map</strong> (LFP)</td><td>Neuropixels probes</td><td>139 mice &middot; 212K channels<br><span class="sub">34 held-out test mice</span></td></tr>
@@ -229,50 +285,85 @@
         </div>
       </div>
 
-      <!-- model -->
-      <div>
-        <h3 class="sub-title center">Model</h3>
-        <div class="panel">
-          <div class="plate">
-            <img src="assets/figures/architecture.png" width="2400" height="1093" alt="LFP2Gene in three panels: (a) IBL channels and MERFISH cells meet in the Allen CCF; (b) the LFPformer encoder turns 3-s LFP chunks into embeddings; (c) an MLP decoder maps each embedding to 1,122 genes" loading="lazy">
+      <!-- (b) LFPformer -->
+      <div class="flow-panel panel is-hidden" id="flow-panel-2" role="tabpanel" aria-labelledby="flow-tab-2">
+        <a class="flow-fig plate" href="assets/figures/flow_b_lfpformer.png" target="_blank" rel="noopener">
+          <img src="assets/figures/flow_b_lfpformer.png" width="2400" height="645" alt="LFPformer: 3-s LFP windows resampled to 16 kHz pass through a wav2vec 2.0 large encoder; the PCA plot shows channel embeddings coloured by Allen region" loading="lazy">
+        </a>
+        <div class="flow-body">
+          <div>
+            <span class="flow-kicker">Step b &middot; LFP encoding</span>
+            <h3 class="flow-title">LFPformer, pretrained without genes and then frozen</h3>
+            <p>
+              The encoder is that of <a href="https://lfpformer-nyu.vercel.app/">LFPformer</a> (Dey et al.,
+              NeurIPS 2026), which localizes channels most accurately in that study. It is wav2vec&nbsp;2.0
+              large, initialised from the speech checkpoint and trained further on LFP from the 76
+              pretraining mice with two losses: the masked contrastive objective of wav2vec&nbsp;2.0, and a
+              contrastive term that pulls together the embeddings of nearby channels and pushes apart those
+              of distant ones, using distances from each probe's micro-manipulator coordinates.
+            </p>
+            <p>
+              Three-second LFP windows are resampled from 1250&nbsp;Hz to 16&nbsp;kHz. Pretraining uses no
+              gene expression, no cell-type labels and no recordings from the validation or test mice. The
+              PCA plot shows the channel embeddings coloured by Allen region.
+            </p>
           </div>
-          <p class="figcap">
-            <strong>(a) CCF bridge.</strong> IBL Neuropixels channels and Zhuang-ABCA MERFISH cells share
-            CCFv3 coordinates; each channel's target is the mean expression of 1,122 genes over the atlas
-            cells within a 400&nbsp;µm sphere around it.
-            <strong>(b) LFPformer</strong> (Dey et al., NeurIPS 2026): wav2vec&nbsp;2.0 large, initialised
-            from the speech checkpoint, pretrained on 3&nbsp;s LFP chunks from 76 mice with a masked
-            contrastive loss and a distance loss on manipulator coordinates, then frozen.
-            <strong>(c) MLP decoder</strong> (1024&nbsp;&rarr;&nbsp;256&nbsp;&rarr;&nbsp;1,122 genes), the
-            only part trained on gene expression; the maps show the atlas expression of three example genes.
-          </p>
+          <ul class="flow-facts">
+            <li><b>Backbone</b> wav2vec&nbsp;2.0 large, 24 transformer layers, 1024-d</li>
+            <li><b>Pretraining</b> LFP from 76 mice; masked contrastive + channel-distance loss</li>
+            <li><b>Here</b> frozen; never sees genes, cell types or test recordings</li>
+          </ul>
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="panel pad-lg">
-          <p>
-            LFP2Gene trains no encoder of its own. The encoder is <strong>LFPformer</strong>
-            (Dey et al., NeurIPS 2026; <a href="https://lfpformer-nyu.vercel.app/">project page</a>), a
-            wav2vec&nbsp;2.0 large model (24 layers, 1024-d) initialised from the speech checkpoint and
-            trained further on LFP from 76 mice with a masked contrastive loss and a channel-distance
-            loss from micromanipulator coordinates. It never sees genes, cell types or test recordings,
-            and stays frozen.
-          </p>
-          <p>
-            An MLP decoder (1024&nbsp;&rarr;&nbsp;256&nbsp;&rarr;&nbsp;1,122) maps each channel's
-            embedding, averaged over its 3&nbsp;s windows, to the mean log expression of 1,122 genes. It
-            is trained on 178,612 channels from 104 mice and tested on 33,633 channels in 276 regions
-            from 34 held-out mice.
-          </p>
+      <!-- (c) decoder -->
+      <div class="flow-panel panel is-hidden" id="flow-panel-3" role="tabpanel" aria-labelledby="flow-tab-3">
+        <a class="flow-fig plate" href="assets/figures/flow_c_decoder.png" target="_blank" rel="noopener">
+          <img src="assets/figures/flow_c_decoder.png" width="2400" height="672" alt="MLP decoder from the 1024-d channel embedding to 1,122 genes, with atlas maps of three example genes" loading="lazy">
+        </a>
+        <div class="flow-body">
+          <div>
+            <span class="flow-kicker">Step c &middot; Gene-expression prediction</span>
+            <h3 class="flow-title">A small decoder is the only part trained on genes</h3>
+            <p>
+              A channel's embedding is the last hidden state of the transformer, averaged over time within
+              each 3&nbsp;s window and then over all of the channel's windows, which gives one
+              1024-dimensional vector per channel. The decoder maps it to the 1,122-gene target through one
+              hidden layer of 256 GELU units with dropout, trained with an MSE loss and AdamW.
+            </p>
+            <p>
+              It is trained on 178,612 channels from 104 mice and tested on 33,633 channels in 276 regions
+              from 34 held-out mice, none of whom contributed recordings to pretraining. Every row of Table 1
+              uses this split, and every encoder row uses this decoder. The maps show the atlas expression of
+              three example genes.
+            </p>
+          </div>
+          <ul class="flow-facts">
+            <li><b>Decoder</b> 1024 &rarr; 256 &rarr; 1,122, GELU, dropout</li>
+            <li><b>Train</b> 178,612 channels from 104 mice</li>
+            <li><b>Test</b> 33,633 channels from 34 held-out mice</li>
+          </ul>
         </div>
-        <div class="callout">
-          <span class="label">Two correlations</span>
-          <em>Global r</em> is the median over genes of the correlation between prediction and target
-          across test channels; it is dominated by which genes mark which regions. <em>Local r</em> is
-          the same after removing each Allen region's mean, so it measures variation within regions,
-          and a model that only recognised the region would score 0.
-        </div>
+      </div>
+    </div>
+
+    <div class="grid-2 flow-after">
+      <div class="panel pad-lg">
+        <span class="label-k">Relation to LFPformer</span>
+        <p>
+          LFP2Gene trains no encoder of its own. It reads the frozen embeddings of
+          <strong>LFPformer</strong> (Dey et al., NeurIPS 2026;
+          <a href="https://lfpformer-nyu.vercel.app/">project page</a>), the self-supervised LFP encoder
+          that localizes channels most accurately in that study. Only the decoder is trained on gene
+          expression.
+        </p>
+      </div>
+      <div class="callout">
+        <span class="label">Two correlations</span>
+        <em>Global r</em> is the median over genes of the correlation between prediction and target
+        across test channels; it is dominated by which genes mark which regions. <em>Local r</em> is
+        the same after removing each Allen region's mean, so it measures variation within regions,
+        and a model that only recognised the region would score 0.
       </div>
     </div>
   </div>
@@ -317,7 +408,11 @@
               <tr><td>ViT</td><td>gene-supervised</td><td class="num">0.494</td><td class="num">0.059</td><td class="num">0.233</td></tr>
               <tr><td>LFP2Gene architecture</td><td>random weights</td><td class="num">0.483</td><td class="num">0.050</td><td class="num">0.225</td></tr>
               <tr><td>HistGBM on log PSD</td><td>none</td><td class="num">0.455</td><td class="num">0.043</td><td class="num">0.195</td></tr>
+              <tr><td>ViT</td><td>random weights</td><td class="num">0.418</td><td class="num">0.043</td><td class="num">0.163</td></tr>
               <tr><td>LFP2Gene architecture</td><td>speech only</td><td class="num">0.412</td><td class="num">0.032</td><td class="num">0.159</td></tr>
+              <tr><td>AnyNet</td><td>random weights</td><td class="num">0.394</td><td class="num">0.030</td><td class="num">0.142</td></tr>
+              <tr><td>HistGBM on band power</td><td>none</td><td class="num">0.385</td><td class="num">0.033</td><td class="num">0.138</td></tr>
+              <tr><td>Ridge on log PSD</td><td>none</td><td class="num">0.341</td><td class="num">0.031</td><td class="num">0.105</td></tr>
               <tr><td>Ridge on band power</td><td>none</td><td class="num">0.309</td><td class="num">0.029</td><td class="num">0.087</td></tr>
             </tbody>
           </table>
@@ -325,7 +420,8 @@
         <p class="figcap">
           <strong>Table 1.</strong> 1,122 genes within 400&nbsp;µm of each test channel; R<sup>2</sup> is
           the median over genes. Gene-supervised encoders were trained on the genes and then frozen;
-          every encoder is read out by the same decoder.
+          every encoder is read out by the same decoder. Every row can be picked in the
+          <a href="#explorer">explorer</a>'s model menu.
         </p>
       </div>
 
@@ -485,9 +581,10 @@
       <span class="eyebrow">Interactive</span>
       <h2 class="sec-title">Explorer</h2>
       <p class="sec-lead">
-        Two views of the same model. <strong>Atlas view</strong> asks how well the prediction
-        reconstructs each region across the brain. <strong>Along a single probe</strong> follows one
-        Neuropixels insertion down through the tissue and shows what it predicts, window by window.
+        Two views. <strong>Atlas view</strong> asks how well a prediction reconstructs each region
+        across the brain, for LFP2Gene or any other row of Table 1. <strong>Along a single probe</strong>
+        follows one Neuropixels insertion down through the tissue and shows what is predicted, window by
+        window.
       </p>
     </div>
 
@@ -498,37 +595,47 @@
 
     <!-- ---- pane: atlas ---- -->
     <div class="explorer-pane" data-tab="atlas">
-      <p class="pane-intro">
-        Pick a <strong>cube size</strong> and click a region on the 3D brain. The three
-        observed-against-predicted scatters (<strong>floor</strong>, <strong>model</strong>,
-        <strong>ceiling</strong>) and the four reconstruction heatmaps update for that region, per gene
-        and per CCF depth.
-      </p>
-      <div class="pane-open">
-        <a class="btn primary" href="assets/interactive/explorer_zhuang.html?v=20260713d" target="_blank" rel="noopener">
+      <div class="pane-head">
+        <div class="pane-head-text">
+          <span class="pane-kicker">Atlas view &middot; 12 models &middot; 100&ndash;800&nbsp;<span class="unit">µm</span> cubes</span>
+          <h3 class="pane-title">How well does each model reconstruct the atlas?</h3>
+          <p>
+            Pick a <strong>model</strong> and a <strong>cube size</strong>, then click a region on the 3D
+            brain. The observed-against-predicted scatters (<strong>floor</strong>,
+            <strong>model</strong>, <strong>ceiling</strong>) and the reconstruction heatmaps update for
+            that region, per gene and per CCF depth. The menu holds every row of Table 1; LFP2Gene's MLP
+            decoder is the default and the only one also fit at 100, 200 and 800&nbsp;µm, so the other
+            models are greyed out at those sizes.
+          </p>
+        </div>
+        <a class="btn primary" href="assets/interactive/explorer_zhuang.html?v=20261206" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Open full-screen</a>
       </div>
       <div class="explorer-embed">
-        <iframe id="explorer-iframe" src="assets/interactive/explorer_zhuang.html?v=20260713d"
+        <iframe id="explorer-iframe" src="assets/interactive/explorer_zhuang.html?v=20261206"
                 title="LFP2Gene interactive explorer" loading="lazy"></iframe>
       </div>
       <p class="pane-note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>
-        <span>3D brain (grey: whole brain; coloured: evaluable regions and probe coverage), three
-        observed-against-predicted scatters and four reconstruction heatmaps, all linked. Data are
-        fetched per cube size on demand and slimmed for fast loading. Best on a wide screen.</span>
+        <span>All panels are linked and use the 34 held-out test mice. The side card gives each model's
+        held-out numbers; at 400&nbsp;µm they are those of Table 1. Data are fetched per model and cube size on
+        demand and slimmed for fast loading. Best on a wide screen.</span>
       </p>
     </div>
 
     <!-- ---- pane: single probe ---- -->
     <div class="explorer-pane is-hidden" data-tab="probe">
-      <p class="pane-intro">
-        The atlas view works in atlas space; this one works in <strong>recording space</strong>. Pick
-        one insertion and follow it down through the brain, with the gene expression predicted from its
-        LFP for <strong>every 3&nbsp;second window</strong> beside it. Hover a cell to light up that same
-        channel on the depth key, on the ground truth, and on the probe track in the section.
-      </p>
-      <div class="pane-open">
+      <div class="pane-head">
+        <div class="pane-head-text">
+          <span class="pane-kicker">Recording space &middot; one insertion &middot; every 3&nbsp;<span class="unit">s</span> window</span>
+          <h3 class="pane-title">Follow one probe down through the brain</h3>
+          <p>
+            The atlas view works in atlas space; this one works in <strong>recording space</strong>. Pick
+            one insertion and follow it down through the brain, with the gene expression predicted from
+            its LFP for <strong>every 3&nbsp;second window</strong> beside it. Hover a cell to light up
+            that same channel on the depth key, on the ground truth, and on the probe track in the section.
+          </p>
+        </div>
         <a class="btn primary" href="assets/interactive/explorer_probe.html" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Open full-screen</a>
       </div>
@@ -624,6 +731,10 @@
       var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', t);
       try{ localStorage.setItem('lfp2gene-theme', t); }catch(e){}
+      var fr = document.querySelectorAll('.explorer-embed iframe');
+      for(var i = 0; i < fr.length; i++){
+        try{ fr[i].contentWindow.postMessage({type: 'lfp2gene-theme', theme: t}, '*'); }catch(e){}
+      }
     });
   })();
 
@@ -669,6 +780,37 @@
     }
     // deep link: #explorer-probe opens that pane directly
     if(location.hash === '#explorer-probe'){ show('probe'); }
+  })();
+
+  // method flow: thumbnails switch the step (overview, a, b, c); arrow keys move between them
+  (function(){
+    var flow = document.getElementById('flow');
+    if(!flow){ return; }
+    var tabs = Array.prototype.slice.call(flow.querySelectorAll('.flow-step'));
+    var panels = Array.prototype.slice.call(flow.querySelectorAll('.flow-panel'));
+    function show(i, focus){
+      tabs.forEach(function(t, k){
+        var on = k === i;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        if(on && focus){ t.focus(); }
+      });
+      panels.forEach(function(p, k){ p.classList.toggle('is-hidden', k !== i); });
+    }
+    tabs.forEach(function(t, k){
+      t.addEventListener('click', function(){ show(k); });
+      t.addEventListener('keydown', function(e){
+        var n = null;
+        if(e.key === 'ArrowRight' || e.key === 'ArrowDown'){ n = (k + 1) % tabs.length; }
+        if(e.key === 'ArrowLeft' || e.key === 'ArrowUp'){ n = (k - 1 + tabs.length) % tabs.length; }
+        if(e.key === 'Home'){ n = 0; }
+        if(e.key === 'End'){ n = tabs.length - 1; }
+        if(n !== null){ e.preventDefault(); show(n, true); }
+      });
+    });
+    // the old "Data and the CCF bridge" block is now step a; keep its #data link working
+    if(location.hash === '#data'){ show(1); flow.scrollIntoView(); }
   })();
 
   // copy the BibTeX entry
